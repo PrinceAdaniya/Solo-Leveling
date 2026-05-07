@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QUEST SYSTEM // Awakened</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-deep: #04060d;
+    --bg-base: #070b18;
+    --bg-surface: #0c1226;
+    --bg-elevated: #131a33;
+    --border-subtle: #1d2747;
+    --border-strong: #2c3a66;
+    --accent: #4cc9f0;
+    --accent-glow: rgba(76, 201, 240, 0.45);
+    --accent-dim: rgba(76, 201, 240, 0.15);
+    --purple: #8b5cf6;
+    --purple-glow: rgba(139, 92, 246, 0.4);
+    --success: #22d3a4;
+    --danger: #ff4d6d;
+    --warn: #fbbf24;
+    --text-primary: #e8edf7;
+    --text-secondary: #95a3c2;
+    --text-muted: #5d6a8c;
+    --rank-e: #94a3b8;
+    --rank-d: #34d399;
+    --rank-c: #60a5fa;
+    --rank-b: #c084fc;
+    --rank-a: #f472b6;
+    --rank-s: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 201, 240, 0.12), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 90%, rgba(139, 92, 246, 0.08), transparent 70%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-base) 100%);
+    background-attachment: fixed;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+
+  .brand-mark {
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--accent);
+    transform: rotate(45deg);
+    position: relative;
+    box-shadow: 0 0 24px var(--accent-glow), inset 0 0 12px var(--accent-dim);
+  }
+  .brand-mark::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--accent); opacity: 0.6; }
+  .brand-mark::after { content: ''; position: absolute; inset: 14px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+
+  .brand-text h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700; font-size: 22px;
+    letter-spacing: 0.32em;
+  }
+  .brand-text .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.4em;
+    color: var(--accent); text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .stat-block {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 10px 16px;
+    min-width: 110px;
+    position: relative;
+  }
+  .stat-block::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 8px; height: 8px;
+    border-top: 1.5px solid var(--accent);
+    border-left: 1.5px solid var(--accent);
+  }
+  .stat-block::after {
+    content: ''; position: absolute; bottom: 0; right: 0;
+    width: 8px; height: 8px;
+    border-bottom: 1.5px solid var(--accent);
+    border-right: 1.5px solid var(--accent);
+  }
+  .stat-block .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.3em;
+    color: var(--text-muted); text-transform: uppercase;
+  }
+  .stat-block .value {
+    font-family: 'Cinzel', serif;
+    font-size: 20px; font-weight: 700;
+    margin-top: 2px;
+  }
+  .stat-block .value.money { color: var(--success); }
+  .stat-block .value.locked { color: var(--danger); }
+
+  /* PLAYER BAR */
+  .player-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 32px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .player-bar::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .rank-badge {
+    width: 80px; height: 80px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 38px; font-weight: 800;
+    border: 2px solid currentColor;
+    position: relative;
+    color: var(--rank-e);
+    text-shadow: 0 0 16px currentColor;
+  }
+  .rank-badge::before, .rank-badge::after {
+    content: ''; position: absolute;
+    width: 14px; height: 14px;
+    border: 2px solid currentColor;
+  }
+  .rank-badge::before { top: -7px; left: -7px; border-right: none; border-bottom: none; }
+  .rank-badge::after { bottom: -7px; right: -7px; border-left: none; border-top: none; }
+
+  .rank-e { color: var(--rank-e) !important; }
+  .rank-d { color: var(--rank-d) !important; }
+  .rank-c { color: var(--rank-c) !important; }
+  .rank-b { color: var(--rank-b) !important; }
+  .rank-a { color: var(--rank-a) !important; }
+  .rank-s { color: var(--rank-s) !important; }
+
+  .player-info .greeting {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .player-info .name {
+    font-family: 'Cinzel', serif;
+    font-size: 26px; font-weight: 600;
+    margin-top: 4px; letter-spacing: 0.05em;
+  }
+  .progress-line {
+    margin-top: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .progress-bar {
+    flex: 1; height: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    position: relative; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    box-shadow: 0 0 12px var(--accent-glow);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .day-counter { text-align: right; }
+  .day-counter .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    letter-spacing: 0.3em; text-transform: uppercase;
+  }
+  .day-counter .value {
+    font-family: 'Cinzel', serif;
+    font-size: 48px; font-weight: 700; line-height: 1;
+    color: var(--accent); text-shadow: 0 0 24px var(--accent-glow);
+  }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .tab-nav button {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .tab-nav button:hover { color: var(--text-secondary); }
+  .tab-nav button.active { color: var(--accent); }
+  .tab-nav button.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTION TITLES */
+  .section-title {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 20px;
+    margin-top: 36px;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .section-title h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 17px; font-weight: 600;
+    letter-spacing: 0.28em; text-transform: uppercase;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border-strong), transparent);
+  }
+  .section-title .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    padding: 2px 10px;
+  }
+  .section-title .hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+
+  /* QUEST CARDS */
+  .quest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 18px;
+  }
+
+  .quest-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 22px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .quest-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .quest-card.expiring { border-color: var(--warn); }
+  .quest-card.expiring::before {
+    content: '';
+    position: absolute; inset: 0;
+    box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.1);
+    pointer-events: none;
+  }
+  .quest-card.daily { border-left: 3px solid var(--accent); }
+  .quest-card.side { border-left: 3px solid var(--purple); }
+  .quest-card.available {
+    background: var(--bg-base);
+    border-style: dashed;
+  }
+
+  .quest-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .quest-category {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.3em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .quest-card.side .quest-category { color: var(--purple); }
+  .quest-title {
+    font-family: 'Cinzel', serif;
+    font-size: 17px; font-weight: 600;
+    line-height: 1.3;
+  }
+  .quest-rank {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 700; font-size: 14px;
+    border: 1.5px solid currentColor;
+    flex-shrink: 0;
+  }
+
+  .quest-desc {
+    color: var(--text-secondary);
+    font-size: 14px; line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .quest-tasks { margin-bottom: 16px; }
+  .task-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .task-item:first-child { border-top: none; }
+  .task-item:hover { background: rgba(76, 201, 240, 0.04); }
+  .task-item.disabled { cursor: not-allowed; opacity: 0.5; }
+  .task-item.disabled:hover { background: transparent; }
+  .task-checkbox {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border-strong);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .task-item.done .task-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+  .task-checkbox::after {
+    content: '✓';
+    color: var(--bg-deep);
+    font-weight: 700; font-size: 12px;
+    opacity: 0;
+  }
+  .task-item.done .task-checkbox::after { opacity: 1; }
+  .task-name { flex: 1; font-size: 14px; }
+  .task-item.done .task-name {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .task-target {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--accent);
+  }
+  .quest-card.side .task-target { color: var(--purple); }
+
+  .quest-footer {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    gap: 12px;
+    margin-top: auto;
+  }
+  .timer {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .timer.urgent { color: var(--warn); }
+  .timer-dot {
+    width: 6px; height: 6px;
+    background: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .timer.urgent .timer-dot {
+    background: var(--warn);
+    box-shadow: 0 0 8px var(--warn);
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .reward {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .reward .pts { color: var(--accent); }
+  .reward .money { color: var(--success); }
+
+  .btn {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    padding: 10px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg-deep);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .btn-primary:hover { background: transparent; color: var(--accent); }
+  .btn-primary:disabled {
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    border-color: var(--border-subtle);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .btn-purple {
+    background: var(--purple);
+    color: white;
+    border-color: var(--purple);
+    box-shadow: 0 0 12px var(--purple-glow);
+  }
+  .btn-purple:hover { background: transparent; color: var(--purple); }
+  .btn-danger { border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: var(--bg-deep); }
+  .btn-ghost { border-color: var(--text-muted); color: var(--text-muted); }
+  .btn-ghost:hover { border-color: var(--text-secondary); color: var(--text-secondary); }
+
+  .quest-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+  .empty {
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-strong);
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; letter-spacing: 0.15em;
+  }
+
+  /* HISTORY */
+  .history-toggle {
+    display: flex; gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    cursor: pointer; text-transform: uppercase;
+  }
+  .tab-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .history-list {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    max-height: 380px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 16px; padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    align-items: center;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-icon {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 700; font-size: 12px;
+    border: 1px solid currentColor;
+  }
+  .history-icon.completed { color: var(--success); }
+  .history-icon.failed { color: var(--danger); }
+  .history-title { font-size: 14px; }
+  .history-cat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .history-points {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+  }
+  .history-points.gain { color: var(--success); }
+  .history-points.loss { color: var(--danger); }
+  .history-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  /* ANALYSIS PAGE */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .big-stat {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 20px;
+    position: relative;
+  }
+  .big-stat::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .big-stat.purple::before { background: var(--purple); box-shadow: 0 0 12px var(--purple); }
+  .big-stat.success::before { background: var(--success); box-shadow: 0 0 12px var(--success); }
+  .big-stat.danger::before { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
+
+  .big-stat .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--text-muted); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .big-stat .value {
+    font-family: 'Cinzel', serif;
+    font-size: 32px; font-weight: 700;
+    line-height: 1;
+  }
+  .big-stat .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 18px;
+  }
+  .chart-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 24px;
+  }
+  .chart-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 0.24em; text-transform: uppercase;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+  }
+  .chart-wrap { position: relative; height: 280px; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    top: 24px; right: 24px;
+    z-index: 100;
+    display: flex; flex-direction: column;
+    gap: 12px;
+    max-width: 380px;
+  }
+  .toast {
+    background: var(--bg-surface);
+    border: 1px solid var(--accent);
+    padding: 16px 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 24px var(--accent-glow);
+    animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative; overflow: hidden;
+  }
+  .toast::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; bottom: 0; width: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .toast.success { border-color: var(--success); }
+  .toast.success::before { background: var(--success); box-shadow: 0 0 12px var(--success); }
+  .toast.error { border-color: var(--danger); }
+  .toast.error::before { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
+  .toast .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.4em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .toast.success .label { color: var(--success); }
+  .toast.error .label { color: var(--danger); }
+  .toast .msg { font-size: 14px; line-height: 1.4; }
+  @keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 13, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 24px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--accent);
+    padding: 36px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 0 40px var(--accent-glow);
+  }
+  .modal h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 22px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .modal .modal-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    letter-spacing: 0.3em;
+    margin-bottom: 24px;
+  }
+  .modal p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  .modal input {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 12px 16px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    margin-bottom: 20px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus { border-color: var(--accent); }
+  .modal-actions {
+    display: flex; gap: 12px; justify-content: flex-end;
+  }
+
+  /* FOOTER */
+  .app-footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex; justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .app-footer .actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .app-footer button {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: inherit; font-size: inherit;
+    letter-spacing: inherit; text-transform: inherit;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .app-footer button:hover { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .player-bar { grid-template-columns: 1fr; text-align: center; }
+    .day-counter { text-align: center; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .quest-grid { grid-template-columns: 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <h1>QUEST SYSTEM</h1>
+        <div class="sub">// Awakened Protocol v2.0</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-block">
+        <div class="label">Current Pts</div>
+        <div class="value" id="stat-points">0</div>
+      </div>
+      <div class="stat-block">
+        <div class="label">Wallet</div>
+        <div class="value money" id="stat-money">₹0</div>
+      </div>
+      <div class="stat-block">
+        <div class="label">Locked</div>
+        <div class="value locked" id="stat-locked">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER BAR -->
+  <div class="player-bar">
+    <div class="rank-badge rank-e" id="rank-badge">E</div>
+    <div class="player-info">
+      <div class="greeting">// System Notice — Hunter</div>
+      <div class="name" id="player-name">Awakened One</div>
+      <div class="progress-line">
+        <span class="progress-text" id="rank-current">RANK E</span>
+        <div class="progress-bar"><div class="progress-fill" id="rank-progress" style="width: 0%"></div></div>
+        <span class="progress-text" id="rank-next">→ D</span>
+      </div>
+    </div>
+    <div class="day-counter">
+      <div class="label">Day</div>
+      <div class="value" id="day-num">1</div>
+    </div>
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="active" data-page="quests">Quests</button>
+    <button data-page="analysis">Analysis</button>
+  </div>
+
+  <!-- QUESTS PAGE -->
+  <div class="page active" id="page-quests">
+    <div class="section-title">
+      <h2>Daily Quests</h2>
+      <span class="badge" id="active-count">0 OPEN</span>
+      <span class="hint">Penalty applies on failure</span>
+    </div>
+    <div class="quest-grid" id="active-quests"></div>
+
+    <div class="section-title">
+      <h2>Available Side Quests</h2>
+      <span class="badge" id="available-count">0 OFFERED</span>
+      <span class="hint">No penalty unless you accept</span>
+    </div>
+    <div class="quest-grid" id="available-quests"></div>
+
+    <div class="section-title">
+      <h2>Records</h2>
+    </div>
+    <div class="history-toggle">
+      <button class="tab-btn active" data-tab="completed">Completed</button>
+      <button class="tab-btn" data-tab="failed">Failed</button>
+    </div>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+  <!-- ANALYSIS PAGE -->
+  <div class="page" id="page-analysis">
+    <div class="stats-grid">
+      <div class="big-stat">
+        <div class="label">Quests Completed</div>
+        <div class="value" id="ana-completed">0</div>
+        <div class="sub">All-time</div>
+      </div>
+      <div class="big-stat danger">
+        <div class="label">Quests Failed</div>
+        <div class="value" id="ana-failed">0</div>
+        <div class="sub" id="ana-success-rate">— success rate</div>
+      </div>
+      <div class="big-stat success">
+        <div class="label">Total Earned</div>
+        <div class="value money" id="ana-earned">₹0</div>
+        <div class="sub" id="ana-points-earned">0 pts lifetime</div>
+      </div>
+      <div class="big-stat purple">
+        <div class="label">Current Streak</div>
+        <div class="value" id="ana-streak">0</div>
+        <div class="sub" id="ana-streak-best">Best: 0</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Points by Category</h3>
+        <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Last 7 Days — Quests</h3>
+        <div class="chart-wrap"><canvas id="chart-week"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Cumulative Points (14 days)</h3>
+        <div class="chart-wrap"><canvas id="chart-cumulative"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Daily vs Side Quest Mix</h3>
+        <div class="chart-wrap"><canvas id="chart-type"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="app-footer">
+    <div>// All progress saved to local browser storage</div>
+    <div class="actions">
+      <button onclick="changeName()">CHANGE NAME</button>
+      <button onclick="forceNewDay()">FORCE REFRESH</button>
+      <button onclick="exportData()">EXPORT</button>
+      <button onclick="resetAll()">RESET ALL</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ONBOARDING MODAL -->
+<div class="modal-overlay" id="onboard-modal">
+  <div class="modal">
+    <h3>Awakening</h3>
+    <div class="modal-sub">// First-time initialization</div>
+    <p>You stand at the threshold of the System. Daily quests will be issued — failure carries consequence. Side quests are optional offers; accepting one binds you to the same rules.</p>
+    <p>Currency earned mirrors your discipline in the real world.</p>
+    <p>State your name, Hunter:</p>
+    <input type="text" id="onboard-name" placeholder="Your name" maxlength="32" />
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="completeOnboard()">Begin</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   QUEST SYSTEM v2 — Solo Leveling-style life gamification
+   ============================================================ */
+
+// =================== CONFIG ===================
+const POINTS_TO_RUPEES = 0.1;          // 100 pts = ₹10 (1 pt = ₹0.10)
+const QUEST_DURATION_HOURS = 24;       // every accepted quest expires in 24h
+const FAIL_PENALTY_RATIO = 0.5;        // failed/abandoned: lose 50% of point value, ₹ moves to locked
+
+// Rank thresholds — lifetime points
+const RANKS = [
+  { rank: 'E', min: 0,     max: 500,   class: 'rank-e', mult: 1.0 },
+  { rank: 'D', min: 500,   max: 1500,  class: 'rank-d', mult: 1.5 },
+  { rank: 'C', min: 1500,  max: 3500,  class: 'rank-c', mult: 2.0 },
+  { rank: 'B', min: 3500,  max: 7500,  class: 'rank-b', mult: 2.5 },
+  { rank: 'A', min: 7500,  max: 15000, class: 'rank-a', mult: 3.0 },
+  { rank: 'S', min: 15000, max: Infinity, class: 'rank-s', mult: 4.0 }
+];
+
+// Gym rotation — 7-day cycle (rest = no gym quest that day)
+const GYM_ROTATION = ['push', 'pull', 'legs', 'rest', 'push', 'pull', 'rest'];
+
+// Side-quest pool (drawn fresh each day) — opt-in, no penalty unless accepted
+const SIDE_QUEST_POOL = [
+  // Coding tier
+  { cat: 'coding', title: 'Algorithm Trial — Easy', desc: 'Sharpen the mind. Solve easy problems on LeetCode, Codeforces, or any judge.',
+    tasks: [{name: 'Solve easy problems', target: '2 Qs'}], points: 50, rank: 'E' },
+  { cat: 'coding', title: 'Algorithm Trial — Medium', desc: 'Real problem-solving territory. Medium difficulty.',
+    tasks: [{name: 'Solve medium problems', target: '2 Qs'}], points: 120, rank: 'C' },
+  { cat: 'coding', title: 'Algorithm Trial — Hard', desc: 'For when you want to bleed.',
+    tasks: [{name: 'Solve hard problem', target: '1 Q'}], points: 100, rank: 'B' },
+
+  // Sports / cardio variety
+  { cat: 'sport', title: 'Swim Session', desc: 'Get in the water. Any stroke.',
+    tasks: [{name: 'Continuous swim', target: '30 min'}], points: 90, rank: 'D' },
+  { cat: 'sport', title: 'Badminton Match', desc: 'Find a partner and rally.',
+    tasks: [{name: 'Play badminton', target: '60 min'}], points: 80, rank: 'D' },
+  { cat: 'sport', title: 'Cycling', desc: 'Two wheels, fresh air.',
+    tasks: [{name: 'Ride distance', target: '5+ km'}], points: 70, rank: 'D' },
+  { cat: 'sport', title: 'Long Walk', desc: 'Movement is medicine.',
+    tasks: [{name: 'Steps', target: '10,000+'}], points: 60, rank: 'E' },
+
+  // Discipline
+  { cat: 'discipline', title: 'Cold Exposure', desc: 'Finish your shower with cold water.',
+    tasks: [{name: 'Cold finish', target: '60s'}], points: 30, rank: 'E' },
+  { cat: 'discipline', title: 'Mind Over Static', desc: 'Sit in silence — no phone, no input.',
+    tasks: [{name: 'Meditate', target: '10 min'}], points: 40, rank: 'E' },
+  { cat: 'discipline', title: 'Digital Detox', desc: 'No social media or short-form video for the entire afternoon.',
+    tasks: [{name: 'Avoid feeds', target: '4 hours'}], points: 60, rank: 'D' },
+  { cat: 'discipline', title: 'Iron Diet Day', desc: 'No sugar, no junk, no processed food. Whole foods only.',
+    tasks: [{name: 'Clean diet', target: 'all day'}], points: 80, rank: 'D' },
+
+  // Skills / creation
+  { cat: 'skill', title: 'Build Something', desc: 'Spend focused time on a personal project.',
+    tasks: [{name: 'Project work', target: '60 min'}], points: 100, rank: 'C' },
+  { cat: 'skill', title: 'Skill Forge', desc: 'Watch a tutorial and apply what you learn immediately.',
+    tasks: [{name: 'Learn & apply', target: '30 min'}], points: 60, rank: 'D' },
+  { cat: 'skill', title: 'Foreign Tongue', desc: 'Learn 5 new words in a language you are studying.',
+    tasks: [{name: 'New vocabulary', target: '5 words'}], points: 35, rank: 'E' },
+  { cat: 'skill', title: 'Deep Reading', desc: 'Above and beyond your daily read. Take notes.',
+    tasks: [{name: 'Pages with notes', target: '30+ pages'}], points: 80, rank: 'D' },
+
+  // Life / restorative
+  { cat: 'life', title: 'Reach Out', desc: 'Message someone you have not spoken to in over a month.',
+    tasks: [{name: 'Send message', target: '1 person'}], points: 30, rank: 'E' },
+  { cat: 'life', title: 'Order Among Chaos', desc: 'Deep clean and reorganize one room or workspace.',
+    tasks: [{name: 'Clean & sort', target: '1 area'}], points: 50, rank: 'D' },
+  { cat: 'life', title: 'Stretch & Restore', desc: 'Mobility work — full body stretch routine.',
+    tasks: [{name: 'Stretching', target: '15 min'}], points: 30, rank: 'E' },
+  { cat: 'life', title: 'Sun Charge', desc: 'Direct sunlight on your skin within an hour of waking.',
+    tasks: [{name: 'Sunlight', target: '15 min'}], points: 30, rank: 'E' }
+];
+
+// =================== STATE ===================
+let state = null;
+
+function defaultState() {
+  return {
+    name: 'Awakened One',
+    startDate: new Date().toISOString(),
+    totalPoints: 0,        // lifetime — drives rank
+    currentPoints: 0,      // current balance (can go negative)
+    totalEarnings: 0,      // ₹ earned lifetime
+    currentMoney: 0,       // ₹ wallet balance
+    lockedSavings: 0,      // ₹ moved due to penalties (commit to a real savings/stock account)
+    bestStreak: 0,
+    activeQuests: [],
+    availableSideQuests: [],
+    completedQuests: [],
+    failedQuests: [],
+    lastDailyGenerated: null,
+    lastSideRefresh: null
+  };
+}
+
+function load() {
+  const raw = localStorage.getItem('questSystemV2');
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function save() { localStorage.setItem('questSystemV2', JSON.stringify(state)); }
+
+// =================== TIME ===================
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getDayNumber() {
+  const start = new Date(state.startDate);
+  start.setHours(0,0,0,0);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  return Math.floor((today - start) / 86400000) + 1;
+}
+function uid() { return 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+
+// =================== RANK / SCALING ===================
+function getRank(points) {
+  return RANKS.find(r => points >= r.min && points < r.max) || RANKS[0];
+}
+function currentMultiplier() {
+  return getRank(state.totalPoints).mult;
+}
+
+// =================== QUEST CONSTRUCTORS ===================
+function makeDailyQuest(data) {
+  const now = Date.now();
+  return {
+    id: uid(),
+    type: 'daily',                     // mandatory, penalty on fail
+    ...data,
+    startedAt: now,
+    expiresAt: now + QUEST_DURATION_HOURS * 3600 * 1000,
+    status: 'active',
+    tasks: data.tasks.map(t => ({ ...t, done: false }))
+  };
+}
+function makeAvailableSide(data) {
+  return {
+    id: uid(),
+    type: 'side',
+    ...data,
+    status: 'available',               // not yet accepted — no penalty
+    tasks: data.tasks.map(t => ({ ...t, done: false }))
+  };
+}
+
+// =================== DAILY QUEST GENERATION ===================
+// Daily quests scale by RANK (not by raw day number). Rank E = baseline.
+function generateDailyConditioning() {
+  const m = currentMultiplier();
+  const reps = Math.round(10 * m);
+  const km = (1 * m).toFixed(1);
+  return makeDailyQuest({
+    category: 'fitness',
+    title: 'Daily Conditioning',
+    description: 'Baseline body maintenance. Performed every day, no exceptions.',
+    tasks: [
+      { name: 'Push-ups', target: reps },
+      { name: 'Sit-ups',  target: reps },
+      { name: 'Squats',   target: reps },
+      { name: 'Run / Walk', target: km + ' km' }
+    ],
+    points: Math.round(100 * m),
+    rank: getRank(state.totalPoints).rank
+  });
+}
+
+function generateDailyHygiene() {
+  return makeDailyQuest({
+    category: 'hygiene',
+    title: 'Personal Routine',
+    description: 'The basics. Non-negotiable, every day.',
+    tasks: [
+      { name: 'Brush teeth — morning', target: '✓' },
+      { name: 'Brush teeth — night', target: '✓' },
+      { name: 'Shower / bath', target: '✓' },
+      { name: 'Wash face', target: '✓' }
+    ],
+    points: 30,
+    rank: 'E'
+  });
+}
+
+function generateDailyDiet() {
+  const m = currentMultiplier();
+  const protein = Math.round(100 * m);
+  return makeDailyQuest({
+    category: 'diet',
+    title: 'Diet Discipline',
+    description: 'Track what you eat today. No half-measures.',
+    tasks: [
+      { name: 'Calories under 1800', target: '< 1800' },
+      { name: 'Protein intake', target: `${protein}g+` },
+      { name: 'Fiber intake', target: '25g+' },
+      { name: 'Water intake', target: '3 L+' },
+      { name: 'No added sugar', target: '0g' }
+    ],
+    points: Math.round(80 * m),
+    rank: getRank(state.totalPoints).rank
+  });
+}
+
+function generateDailySleep() {
+  return makeDailyQuest({
+    category: 'sleep',
+    title: 'Sleep Protocol',
+    description: 'Recovery is half the work.',
+    tasks: [
+      { name: 'In bed before 12 AM', target: '< 12 AM' },
+      { name: 'No screens 30 min prior', target: '30 min' },
+      { name: 'At least 7 hours sleep', target: '7 hr+' }
+    ],
+    points: 50,
+    rank: 'E'
+  });
+}
+
+function generateDailyKnowledge() {
+  const m = currentMultiplier();
+  const pages = Math.round(10 * m);
+  return makeDailyQuest({
+    category: 'knowledge',
+    title: 'Daily Reading',
+    description: 'Books only. Articles, tweets, and feeds do not count.',
+    tasks: [{ name: 'Read pages', target: pages + ' pages' }],
+    points: Math.round(60 * m),
+    rank: getRank(state.totalPoints).rank
+  });
+}
+
+function generateGymQuest(day) {
+  const slot = GYM_ROTATION[(day - 1) % GYM_ROTATION.length];
+  if (slot === 'rest') return null;
+  const m = currentMultiplier();
+  const points = Math.round(150 * m);
+  if (slot === 'push') {
+    return makeDailyQuest({
+      category: 'gym • push',
+      title: 'Push Day',
+      description: 'Chest, shoulders, triceps. Use weights if available, bodyweight otherwise.',
+      tasks: [
+        { name: 'Bench press / push-ups', target: '4 × 10' },
+        { name: 'OHP / pike push-ups', target: '3 × 10' },
+        { name: 'Dips / triceps work', target: '3 × 12' }
+      ],
+      points, rank: getRank(state.totalPoints).rank
+    });
+  }
+  if (slot === 'pull') {
+    return makeDailyQuest({
+      category: 'gym • pull',
+      title: 'Pull Day',
+      description: 'Back and biceps. Hit it heavy or hit it for volume.',
+      tasks: [
+        { name: 'Pull-ups / inverted rows', target: '4 × 8' },
+        { name: 'Barbell row / DB row', target: '3 × 10' },
+        { name: 'Curls / chin-ups', target: '3 × 12' }
+      ],
+      points, rank: getRank(state.totalPoints).rank
+    });
+  }
+  if (slot === 'legs') {
+    return makeDailyQuest({
+      category: 'gym • legs',
+      title: 'Leg Day',
+      description: 'No skipping. Quads, hams, glutes, calves.',
+      tasks: [
+        { name: 'Squats / weighted squats', target: '4 × 10' },
+        { name: 'Lunges / split squats', target: '3 × 12 each' },
+        { name: 'Calf raises', target: '3 × 20' }
+      ],
+      points, rank: getRank(state.totalPoints).rank
+    });
+  }
+}
+
+function generateDailyQuests() {
+  const today = todayStr();
+  if (state.lastDailyGenerated === today) return false;
+
+  const day = getDayNumber();
+  const newQuests = [
+    generateDailyConditioning(),
+    generateDailyHygiene(),
+    generateDailyDiet(),
+    generateDailySleep(),
+    generateDailyKnowledge()
+  ];
+  const gym = generateGymQuest(day);
+  if (gym) newQuests.push(gym);
+
+  state.activeQuests = state.activeQuests.concat(newQuests);
+  state.lastDailyGenerated = today;
+  save();
+
+  toast('System', `${newQuests.length} daily quests issued for Day ${day}`);
+  return true;
+}
+
+// =================== SIDE QUEST OFFERS ===================
+function refreshSideQuestOffers() {
+  const today = todayStr();
+  if (state.lastSideRefresh === today) return false;
+
+  // Always offer all 3 coding difficulties + 4 random non-coding
+  const coding = SIDE_QUEST_POOL.filter(q => q.cat === 'coding');
+  const nonCoding = SIDE_QUEST_POOL.filter(q => q.cat !== 'coding');
+  const shuffled = [...nonCoding].sort(() => Math.random() - 0.5).slice(0, 4);
+  const todays = [...coding, ...shuffled];
+
+  state.availableSideQuests = todays.map(q => makeAvailableSide({
+    category: q.cat,
+    title: q.title,
+    description: q.desc,
+    tasks: q.tasks,
+    points: q.points,
+    rank: q.rank
+  }));
+
+  state.lastSideRefresh = today;
+  save();
+  return true;
+}
+
+function acceptSideQuest(id) {
+  const idx = state.availableSideQuests.findIndex(q => q.id === id);
+  if (idx < 0) return;
+  const q = state.availableSideQuests[idx];
+  q.status = 'active';
+  q.startedAt = Date.now();
+  q.expiresAt = q.startedAt + QUEST_DURATION_HOURS * 3600 * 1000;
+  state.activeQuests.push(q);
+  state.availableSideQuests.splice(idx, 1);
+  save();
+  toast('Quest Accepted', `${q.title} — 24h timer started`);
+  render();
+}
+
+function declineSideQuest(id) {
+  // Simply remove from available — no penalty.
+  state.availableSideQuests = state.availableSideQuests.filter(q => q.id !== id);
+  save();
+  render();
+}
+
+// =================== EXPIRY ===================
+function checkExpired() {
+  const now = Date.now();
+  let expired = 0;
+  state.activeQuests = state.activeQuests.filter(q => {
+    if (now >= q.expiresAt) {
+      const penalty = Math.round(q.points * FAIL_PENALTY_RATIO);
+      const moneyPenalty = +(penalty * POINTS_TO_RUPEES).toFixed(2);
+      state.currentPoints -= penalty;
+      state.currentMoney = Math.max(0, state.currentMoney - moneyPenalty);
+      state.lockedSavings += moneyPenalty;
+      q.status = 'failed';
+      q.resolvedAt = now;
+      q.pointsLost = penalty;
+      state.failedQuests.unshift(q);
+      expired++;
+      return false;
+    }
+    return true;
+  });
+  if (expired > 0) {
+    save();
+    toast('Quest Failed', `${expired} quest${expired>1?'s':''} expired. Penalty applied.`, 'error');
+  }
+}
+
+// =================== ACTIONS ===================
+function toggleTask(questId, taskIdx) {
+  const q = state.activeQuests.find(q => q.id === questId);
+  if (!q) return;
+  q.tasks[taskIdx].done = !q.tasks[taskIdx].done;
+  save();
+  render();
+}
+
+function completeQuest(questId) {
+  const idx = state.activeQuests.findIndex(q => q.id === questId);
+  if (idx < 0) return;
+  const q = state.activeQuests[idx];
+  if (!q.tasks.every(t => t.done)) {
+    toast('Incomplete', 'All tasks must be checked off first.', 'error');
+    return;
+  }
+  const money = +(q.points * POINTS_TO_RUPEES).toFixed(2);
+  state.currentPoints += q.points;
+  state.totalPoints += q.points;
+  state.currentMoney += money;
+  state.totalEarnings += money;
+  q.status = 'completed';
+  q.resolvedAt = Date.now();
+  state.completedQuests.unshift(q);
+  state.activeQuests.splice(idx, 1);
+  save();
+  toast('Quest Cleared', `+${q.points} pts • +₹${money.toFixed(2)}`, 'success');
+  render();
+}
+
+function abandonQuest(questId) {
+  const idx = state.activeQuests.findIndex(q => q.id === questId);
+  if (idx < 0) return;
+  if (!confirm('Abandon this quest? It will count as a failure with full penalty.')) return;
+  const q = state.activeQuests[idx];
+  const penalty = Math.round(q.points * FAIL_PENALTY_RATIO);
+  const moneyPenalty = +(penalty * POINTS_TO_RUPEES).toFixed(2);
+  state.currentPoints -= penalty;
+  state.currentMoney = Math.max(0, state.currentMoney - moneyPenalty);
+  state.lockedSavings += moneyPenalty;
+  q.status = 'failed';
+  q.resolvedAt = Date.now();
+  q.pointsLost = penalty;
+  state.failedQuests.unshift(q);
+  state.activeQuests.splice(idx, 1);
+  save();
+  toast('Quest Abandoned', `-${penalty} pts → ₹${moneyPenalty.toFixed(2)} locked`, 'error');
+  render();
+}
+
+// =================== RENDERING ===================
+function formatTimeLeft(expiresAt) {
+  const ms = expiresAt - Date.now();
+  if (ms <= 0) return 'EXPIRED';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function renderHeader() {
+  document.getElementById('stat-points').textContent = state.currentPoints.toLocaleString();
+  document.getElementById('stat-money').textContent = '₹' + state.currentMoney.toFixed(2);
+  document.getElementById('stat-locked').textContent = '₹' + state.lockedSavings.toFixed(2);
+}
+
+function renderPlayer() {
+  const rank = getRank(state.totalPoints);
+  const badge = document.getElementById('rank-badge');
+  badge.textContent = rank.rank;
+  badge.className = 'rank-badge ' + rank.class;
+
+  document.getElementById('player-name').textContent = state.name;
+  document.getElementById('day-num').textContent = getDayNumber();
+
+  const idx = RANKS.indexOf(rank);
+  const next = RANKS[idx + 1];
+  document.getElementById('rank-current').textContent = `RANK ${rank.rank}`;
+  if (next) {
+    const pct = ((state.totalPoints - rank.min) / (rank.max - rank.min)) * 100;
+    document.getElementById('rank-progress').style.width = Math.min(100, pct) + '%';
+    document.getElementById('rank-next').textContent = `→ ${next.rank}`;
+  } else {
+    document.getElementById('rank-progress').style.width = '100%';
+    document.getElementById('rank-next').textContent = 'MAX';
+  }
+}
+
+function renderQuestCard(q, opts = {}) {
+  const tasksHtml = q.tasks.map((t, i) => `
+    <div class="task-item ${t.done ? 'done' : ''} ${opts.disabled ? 'disabled' : ''}"
+         ${opts.disabled ? '' : `onclick="toggleTask('${q.id}', ${i})"`}>
+      <div class="task-checkbox"></div>
+      <div class="task-name">${t.name}</div>
+      <div class="task-target">${t.target}</div>
+    </div>
+  `).join('');
+
+  const allDone = q.tasks.every(t => t.done);
+  const ms = q.expiresAt ? q.expiresAt - Date.now() : null;
+  const urgent = ms !== null && ms < 3 * 3600 * 1000;
+  const cls = `quest-card ${q.type} ${urgent ? 'expiring' : ''} ${opts.available ? 'available' : ''}`;
+
+  let footerHtml = '';
+  if (opts.available) {
+    footerHtml = `
+      <div class="quest-footer">
+        <div class="reward">
+          <span class="pts">+${q.points} PTS</span>
+          <span>•</span>
+          <span class="money">₹${(q.points * POINTS_TO_RUPEES).toFixed(2)}</span>
+        </div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted);">24h once accepted</div>
+      </div>
+      <div class="quest-actions">
+        <button class="btn btn-purple" onclick="acceptSideQuest('${q.id}')">Accept Quest</button>
+        <button class="btn btn-ghost" onclick="declineSideQuest('${q.id}')">Decline</button>
+      </div>
+    `;
+  } else {
+    footerHtml = `
+      <div class="quest-footer">
+        <div class="timer ${urgent ? 'urgent' : ''}" data-expires="${q.expiresAt}">
+          <span class="timer-dot"></span>
+          <span>${formatTimeLeft(q.expiresAt)}</span>
+        </div>
+        <div class="reward">
+          <span class="pts">+${q.points} PTS</span>
+          <span>•</span>
+          <span class="money">₹${(q.points * POINTS_TO_RUPEES).toFixed(2)}</span>
+        </div>
+      </div>
+      <div class="quest-actions">
+        <button class="btn btn-primary" ${allDone ? '' : 'disabled'} onclick="completeQuest('${q.id}')">Claim Reward</button>
+        <button class="btn btn-danger" onclick="abandonQuest('${q.id}')">Abandon</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="${cls}">
+      <div class="quest-header">
+        <div>
+          <div class="quest-category">${q.category}${q.type === 'daily' ? '' : ' • side'}</div>
+          <div class="quest-title">${q.title}</div>
+        </div>
+        <div class="quest-rank rank-${q.rank.toLowerCase()}">${q.rank}</div>
+      </div>
+      <div class="quest-desc">${q.description}</div>
+      <div class="quest-tasks">${tasksHtml}</div>
+      ${footerHtml}
+    </div>
+  `;
+}
+
+function renderActive() {
+  const grid = document.getElementById('active-quests');
+  document.getElementById('active-count').textContent = `${state.activeQuests.length} OPEN`;
+  if (state.activeQuests.length === 0) {
+    grid.innerHTML = `<div class="empty">// No active quests. The system rests.</div>`;
+    return;
+  }
+  // Daily first, then accepted side quests
+  const ordered = [
+    ...state.activeQuests.filter(q => q.type === 'daily'),
+    ...state.activeQuests.filter(q => q.type === 'side')
+  ];
+  grid.innerHTML = ordered.map(q => renderQuestCard(q)).join('');
+}
+
+function renderAvailable() {
+  const grid = document.getElementById('available-quests');
+  document.getElementById('available-count').textContent = `${state.availableSideQuests.length} OFFERED`;
+  if (state.availableSideQuests.length === 0) {
+    grid.innerHTML = `<div class="empty">// No side quests on offer right now.</div>`;
+    return;
+  }
+  grid.innerHTML = state.availableSideQuests.map(q => renderQuestCard(q, { available: true, disabled: true })).join('');
+}
+
+let currentTab = 'completed';
+function setTab(t) {
+  currentTab = t;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = currentTab === 'completed' ? state.completedQuests : state.failedQuests;
+  const el = document.getElementById('history-list');
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty">// No records yet</div>`;
+    return;
+  }
+  el.innerHTML = list.slice(0, 50).map(q => {
+    const completed = q.status === 'completed';
+    const date = new Date(q.resolvedAt);
+    const timeStr = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' +
+                    date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    return `
+      <div class="history-item">
+        <div class="history-icon ${completed ? 'completed' : 'failed'}">${completed ? '✓' : '✕'}</div>
+        <div>
+          <div class="history-title">${q.title}</div>
+          <div class="history-cat">${q.category} • ${q.type}</div>
+        </div>
+        <div class="history-points ${completed ? 'gain' : 'loss'}">
+          ${completed ? '+' + q.points : '-' + (q.pointsLost || 0)}
+        </div>
+        <div class="history-time">${timeStr}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// =================== ANALYSIS ===================
+function computeStreak() {
+  // streak = consecutive past days (incl. today) where ≥ 1 daily quest was completed
+  const completedDates = new Set(
+    state.completedQuests
+      .filter(q => q.type === 'daily')
+      .map(q => dateStr(new Date(q.resolvedAt)))
+  );
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const ds = dateStr(d);
+    if (completedDates.has(ds)) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      // Allow today to not yet be done — only break the streak from yesterday
+      if (streak === 0 && ds === todayStr()) {
+        d.setDate(d.getDate() - 1);
+        continue;
+      }
+      break;
+    }
+  }
+  return streak;
+}
+
+function renderAnalysisStats() {
+  const completed = state.completedQuests.length;
+  const failed = state.failedQuests.length;
+  const total = completed + failed;
+  const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  document.getElementById('ana-completed').textContent = completed;
+  document.getElementById('ana-failed').textContent = failed;
+  document.getElementById('ana-success-rate').textContent = `${rate}% success rate`;
+  document.getElementById('ana-earned').textContent = '₹' + state.totalEarnings.toFixed(2);
+  document.getElementById('ana-points-earned').textContent = `${state.totalPoints.toLocaleString()} pts lifetime`;
+
+  const streak = computeStreak();
+  if (streak > state.bestStreak) { state.bestStreak = streak; save(); }
+  document.getElementById('ana-streak').textContent = streak;
+  document.getElementById('ana-streak-best').textContent = `Best: ${state.bestStreak}`;
+}
+
+const chartTextColor = '#95a3c2';
+const chartGridColor = 'rgba(76, 201, 240, 0.08)';
+const chartColors = ['#4cc9f0', '#8b5cf6', '#22d3a4', '#fbbf24', '#ff4d6d', '#60a5fa', '#f472b6', '#34d399'];
+
+let charts = {};
+
+function destroyCharts() {
+  for (const k in charts) { charts[k].destroy(); }
+  charts = {};
+}
+
+function renderCharts() {
+  destroyCharts();
+
+  // 1. Points by category (pie)
+  const catTotals = {};
+  state.completedQuests.forEach(q => {
+    const c = q.category.split(' • ')[0];
+    catTotals[c] = (catTotals[c] || 0) + q.points;
+  });
+  const catLabels = Object.keys(catTotals);
+  const catData = Object.values(catTotals);
+
+  charts.category = new Chart(document.getElementById('chart-category'), {
+    type: 'doughnut',
+    data: {
+      labels: catLabels.length ? catLabels : ['No data yet'],
+      datasets: [{
+        data: catData.length ? catData : [1],
+        backgroundColor: catLabels.length ? chartColors : ['#1d2747'],
+        borderColor: '#0c1226',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: chartTextColor, font: { family: 'Rajdhani', size: 12 } } }
+      }
+    }
+  });
+
+  // 2. Last 7 days bar chart
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(dateStr(d));
+  }
+  const completedByDay = days.map(ds =>
+    state.completedQuests.filter(q => dateStr(new Date(q.resolvedAt)) === ds).length
+  );
+  const failedByDay = days.map(ds =>
+    state.failedQuests.filter(q => dateStr(new Date(q.resolvedAt)) === ds).length
+  );
+
+  charts.week = new Chart(document.getElementById('chart-week'), {
+    type: 'bar',
+    data: {
+      labels: days.map(d => d.slice(5)),
+      datasets: [
+        { label: 'Completed', data: completedByDay, backgroundColor: '#22d3a4' },
+        { label: 'Failed', data: failedByDay, backgroundColor: '#ff4d6d' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: chartTextColor, font: { family: 'Rajdhani' } } } },
+      scales: {
+        x: { ticks: { color: chartTextColor }, grid: { color: chartGridColor } },
+        y: { ticks: { color: chartTextColor, stepSize: 1 }, grid: { color: chartGridColor }, beginAtZero: true }
+      }
+    }
+  });
+
+  // 3. Cumulative points over 14 days
+  const days14 = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days14.push(dateStr(d));
+  }
+  const ptsByDay = days14.map(ds =>
+    state.completedQuests
+      .filter(q => dateStr(new Date(q.resolvedAt)) === ds)
+      .reduce((sum, q) => sum + q.points, 0)
+  );
+  let cum = 0;
+  const cumPts = ptsByDay.map(p => (cum += p));
+
+  charts.cumulative = new Chart(document.getElementById('chart-cumulative'), {
+    type: 'line',
+    data: {
+      labels: days14.map(d => d.slice(5)),
+      datasets: [{
+        label: 'Cumulative pts',
+        data: cumPts,
+        borderColor: '#4cc9f0',
+        backgroundColor: 'rgba(76, 201, 240, 0.15)',
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: chartTextColor, font: { family: 'Rajdhani' } } } },
+      scales: {
+        x: { ticks: { color: chartTextColor }, grid: { color: chartGridColor } },
+        y: { ticks: { color: chartTextColor }, grid: { color: chartGridColor }, beginAtZero: true }
+      }
+    }
+  });
+
+  // 4. Daily vs Side mix
+  const dailyCount = state.completedQuests.filter(q => q.type === 'daily').length;
+  const sideCount = state.completedQuests.filter(q => q.type === 'side').length;
+
+  charts.type = new Chart(document.getElementById('chart-type'), {
+    type: 'doughnut',
+    data: {
+      labels: (dailyCount + sideCount) > 0 ? ['Daily quests', 'Side quests'] : ['No data yet'],
+      datasets: [{
+        data: (dailyCount + sideCount) > 0 ? [dailyCount, sideCount] : [1],
+        backgroundColor: (dailyCount + sideCount) > 0 ? ['#4cc9f0', '#8b5cf6'] : ['#1d2747'],
+        borderColor: '#0c1226',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { color: chartTextColor, font: { family: 'Rajdhani' } } } }
+    }
+  });
+}
+
+function renderAnalysis() {
+  renderAnalysisStats();
+  renderCharts();
+}
+
+function render() {
+  renderHeader();
+  renderPlayer();
+  renderActive();
+  renderAvailable();
+  renderHistory();
+  if (document.getElementById('page-analysis').classList.contains('active')) {
+    renderAnalysis();
+  }
+}
+
+// Tick timers without re-rendering
+function tickTimers() {
+  document.querySelectorAll('.timer[data-expires]').forEach(el => {
+    const exp = parseInt(el.dataset.expires);
+    const ms = exp - Date.now();
+    el.querySelector('span:last-child').textContent = formatTimeLeft(exp);
+    if (ms < 3 * 3600 * 1000) el.classList.add('urgent');
+  });
+}
+
+// =================== TOAST ===================
+function toast(label, msg, type = 'default') {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type !== 'default' ? ' ' + type : '');
+  el.innerHTML = `<div class="label">${label}</div><div class="msg">${msg}</div>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'transform 0.4s, opacity 0.4s';
+    el.style.transform = 'translateX(120%)';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 400);
+  }, 4500);
+}
+
+// =================== ONBOARD / UTIL ===================
+function completeOnboard() {
+  const name = document.getElementById('onboard-name').value.trim() || 'Awakened One';
+  state = defaultState();
+  state.name = name;
+  save();
+  document.getElementById('onboard-modal').classList.remove('active');
+  generateDailyQuests();
+  refreshSideQuestOffers();
+  render();
+
+  // Start live update intervals (init() skipped this when state was null)
+  setInterval(tickTimers, 1000);
+  setInterval(() => {
+    checkExpired();
+    if (state.lastDailyGenerated !== todayStr()) generateDailyQuests();
+    if (state.lastSideRefresh !== todayStr()) refreshSideQuestOffers();
+    renderHeader();
+    renderPlayer();
+  }, 30000);
+}
+
+function changeName() {
+  const name = prompt('New name:', state.name);
+  if (name && name.trim()) {
+    state.name = name.trim();
+    save();
+    render();
+  }
+}
+
+function forceNewDay() {
+  if (!confirm('Force-generate a new day of quests? (Use only for testing)')) return;
+  state.lastDailyGenerated = null;
+  state.lastSideRefresh = null;
+  generateDailyQuests();
+  refreshSideQuestOffers();
+  render();
+}
+
+function exportData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `quest-system-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetAll() {
+  if (!confirm('Wipe ALL data and start over? This cannot be undone.')) return;
+  if (!confirm('Are you sure? Every quest, point, and rupee will be erased.')) return;
+  localStorage.removeItem('questSystemV2');
+  location.reload();
+}
+
+// =================== TAB NAVIGATION ===================
+function switchPage(name) {
+  document.querySelectorAll('.tab-nav button').forEach(b =>
+    b.classList.toggle('active', b.dataset.page === name));
+  document.querySelectorAll('.page').forEach(p =>
+    p.classList.toggle('active', p.id === 'page-' + name));
+  if (name === 'analysis') renderAnalysis();
+}
+
+// =================== INIT ===================
+function wireEvents() {
+  // Wire up tabs (these don't depend on state, so always run)
+  document.querySelectorAll('.tab-nav button').forEach(b =>
+    b.addEventListener('click', () => switchPage(b.dataset.page)));
+  document.querySelectorAll('.tab-btn').forEach(b =>
+    b.addEventListener('click', () => setTab(b.dataset.tab)));
+}
+
+function init() {
+  // Wire events FIRST so tabs work even right after onboarding
+  wireEvents();
+
+  state = load();
+  if (!state) {
+    document.getElementById('onboard-modal').classList.add('active');
+    return;
+  }
+
+  // Migrate from older state if needed
+  const def = defaultState();
+  for (const k in def) if (state[k] === undefined) state[k] = def[k];
+
+  checkExpired();
+  generateDailyQuests();
+  refreshSideQuestOffers();
+  render();
+
+  // Live updates
+  setInterval(tickTimers, 1000);
+  setInterval(() => {
+    checkExpired();
+    if (state.lastDailyGenerated !== todayStr()) generateDailyQuests();
+    if (state.lastSideRefresh !== todayStr()) refreshSideQuestOffers();
+    renderHeader();
+    renderPlayer();
+  }, 30000);
+}
+
+// Expose for inline handlers
+window.toggleTask = toggleTask;
+window.completeQuest = completeQuest;
+window.abandonQuest = abandonQuest;
+window.acceptSideQuest = acceptSideQuest;
+window.declineSideQuest = declineSideQuest;
+window.completeOnboard = completeOnboard;
+window.changeName = changeName;
+window.forceNewDay = forceNewDay;
+window.exportData = exportData;
+window.resetAll = resetAll;
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
